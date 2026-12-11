@@ -21,4 +21,106 @@ const tabs=[...document.querySelectorAll('[role=tab]')];function activate(tab,fo
 const menu=document.querySelector('.nav-toggle'),nav=document.querySelector('.nav-links');function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation')}menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation')});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();menu.focus()}});
 document.querySelectorAll('.plan-cta').forEach(a=>a.addEventListener('click',()=>{const plan=a.dataset.plan,msg=`Hello Nityanand, I'd like to discuss the ${plan} package for our school.`;document.querySelector('#whatsapp').href='https://wa.me/919026906452?text='+encodeURIComponent(msg);document.querySelector('#email').href='mailto:nityanandmaurya.edu@gmail.com?subject='+encodeURIComponent('School social media enquiry: '+plan)+'&body='+encodeURIComponent(msg);document.querySelector('#contact-intro').textContent='Interested in '+plan+'? Let’s discuss how this package can support your school.'}));document.querySelector('#year').textContent=new Date().getFullYear();
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js');const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('pending');observer.unobserve(entry.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('pending');observer.observe(el)}})}
+</script><script id="portfolio-motion">
+/* School portfolio motion layer. The original site works without this file. */
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = matchMedia('(min-width: 900px) and (pointer: fine)');
+  const $ = (s, el = document) => el.querySelector(s);
+  const $ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const css = document.createElement('style');
+  css.textContent = `
+    .scroll-meter{position:fixed;z-index:30;top:0;left:0;width:100%;height:3px;background:var(--orange);transform:scaleX(0);transform-origin:left;pointer-events:none}
+    .hero-line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+    .hero-line>span{display:block;animation:hero-enter .85s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--i)*110ms)}
+    @keyframes hero-enter{from{transform:translateY(105%);opacity:.2}to{transform:translateY(0);opacity:1}}
+    .motion-intro .hero-visual{animation:visual-enter .85s cubic-bezier(.2,.75,.25,1) .12s both}
+    @keyframes visual-enter{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:none}}
+    .motion-intro .hero .eyebrow,.motion-intro .hero p,.motion-intro .hero .actions{animation:soft-enter .7s ease-out both;animation-delay:.18s}
+    @keyframes soft-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    .section-head .accent{display:inline-block;position:relative}
+    .section-head .accent:after{content:'';position:absolute;bottom:-.12em;left:0;width:100%;height:2px;background:currentColor;opacity:.35;transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.75,.25,1)}
+    .section-head.motion-visible .accent:after{transform:scaleX(1)}
+    .nav-links a:not(.button){position:relative}
+    .nav-links a:not(.button):after{content:'';position:absolute;bottom:-5px;left:0;width:100%;height:1px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+    .nav-links a:not(.button):hover:after,.nav-links a[aria-current=location]:after{transform:scaleX(1)}
+    .button,.tabs button{transition:transform .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease}
+    .button:active,.tabs button:active{transform:scale(.97)}
+    .direction-image.motion-swap,.direction-copy.motion-swap{animation:swap-in .38s ease-out both}
+    @keyframes swap-in{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .compare-panel,.profile,.plan,.reel,.step{transition:border-color .28s,box-shadow .28s,background .28s}
+    @media(hover:hover) and (pointer:fine){.compare-panel:hover,.profile:hover,.plan:hover{border-color:var(--orange);box-shadow:0 15px 38px #392c2020}.reel:hover{border-color:#ffad8888}.step:hover{background:#f7f4ec}.reel img{transition:filter .35s}.reel:hover img{filter:saturate(1.15)}.hero-visual{background:radial-gradient(ellipse at var(--mx,50%) var(--my,50%),#fff8e9 0%,#eae5d9 65%)}}
+    .motion-ready .reveal{transition:none}.motion-ready .reveal.pending{opacity:1;transform:none}
+    html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}.lenis.lenis-stopped{overflow:clip}
+    @media(max-width:700px){.hero-line{padding-bottom:.12em;margin-bottom:-.12em}.tabs button{min-height:44px}.nav-links a:not(.button):after{display:none}.scroll-meter{height:2px}.direction-image{aspect-ratio:auto}.motion-intro .hero-visual{animation-duration:.55s}}
+    @media(prefers-reduced-motion:reduce){.hero-line>span,.motion-intro .hero-visual,.motion-intro .hero .eyebrow,.motion-intro .hero p,.motion-intro .hero .actions,.motion-swap{animation:none!important}.section-head .accent:after{transform:scaleX(1)}.scroll-meter{display:none}}
+  `;
+  document.head.append(css);
+  const meter = document.createElement('div');
+  meter.className = 'scroll-meter'; meter.setAttribute('aria-hidden','true'); document.body.append(meter);
+  let ticking = false;
+  function progress(){ if(ticking) return; ticking=true; requestAnimationFrame(()=>{const max=root.scrollHeight-innerHeight;meter.style.transform='scaleX('+Math.min(1,Math.max(0,max>0?scrollY/max:0))+')';ticking=false;}); }
+  addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress,{passive:true});progress();
+  // Keep the exact heading text and existing accent markup, with separate clipping lines.
+  if(!reduced.matches && scrollY<80 && !location.hash){
+    const heading=$('.hero h1');
+    const lines=[[]];
+    Array.from(heading.childNodes).forEach(node=>{if(node.nodeName==='BR')lines.push([]);else lines.at(-1).push(node);});
+    if(lines.length>1){const fragments=lines.map((nodes,i)=>{const outer=document.createElement('span'),inner=document.createElement('span');outer.className='hero-line';outer.style.setProperty('--i',i);inner.append(...nodes);outer.append(inner);return outer;});heading.replaceChildren(...fragments);heading.setAttribute('aria-label','Every school has a story. Make it seen.');}
+    root.classList.add('motion-intro');
+  }
+  if('IntersectionObserver' in window){
+    const headers=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('motion-visible');headers.unobserve(e.target);}}),{threshold:.15});
+    $('.section-head').forEach(el=>headers.observe(el));
+    const links=$('.nav-links a[href^="#"]');
+    const active=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){links.forEach(a=>{if(a.hash==='#'+e.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}}),{rootMargin:'-15% 0px -55% 0px'});
+    links.forEach(a=>{const el=$(a.hash);if(el)active.observe(el);});
+  }
+  const swap=()=>{if(reduced.matches)return;$('.direction-image,.direction-copy').forEach(el=>{el.classList.remove('motion-swap');void el.offsetWidth;el.classList.add('motion-swap');});};
+  const tablist=$('.tabs');tablist.addEventListener('click',e=>{if(e.target.closest('[role=tab]'))swap();});tablist.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key))swap();});
+  const hero=$('.hero-visual');
+  hero.addEventListener('pointermove',e=>{if(!desktop.matches||reduced.matches)return;const b=hero.getBoundingClientRect();hero.style.setProperty('--mx',((e.clientX-b.left)/b.width*100)+'%');hero.style.setProperty('--my',((e.clientY-b.top)/b.height*100)+'%');},{passive:true});
+  hero.addEventListener('pointerleave',()=>{hero.style.removeProperty('--mx');hero.style.removeProperty('--my');});
+  $('.calendar').setAttribute('data-lenis-prevent','');
+  function load(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=resolve;s.onerror=reject;document.head.append(s);});}
+  let media;
+  async function enhance(){
+    if(reduced.matches)return;
+    try{
+      await load('https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js');
+      await load('https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js');
+      if(!window.gsap||!window.ScrollTrigger||reduced.matches)return;
+      const g=window.gsap,st=window.ScrollTrigger;g.registerPlugin(st);
+      media=g.matchMedia();
+      media.add('(prefers-reduced-motion: no-preference)',()=>{
+        root.classList.add('motion-ready');$('.reveal.pending').forEach(el=>el.classList.remove('pending'));
+        const small=!desktop.matches;
+        $('.section-head,.comparison,.profile-grid,.calendar,.reel-grid,.pricing-grid,.steps,.direction,.impact,.contact').forEach(group=>{
+          // Never hide already visible content, including deep-linked sections.
+          if(group.getBoundingClientRect().top<innerHeight+25)return;
+          const children=group.matches('.comparison,.profile-grid,.reel-grid,.pricing-grid,.steps')?Array.from(group.children):group.matches('.section-head')?Array.from(group.children):[group];
+          g.fromTo(children,{opacity:0,y:small?13:28},{opacity:1,y:0,duration:small?.48:.76,stagger:small?.045:.095,ease:'power3.out',clearProps:'opacity,transform',scrollTrigger:{trigger:group,start:'top 93%',once:true}});
+        });
+        return ()=>root.classList.remove('motion-ready');
+      });
+      // Lenis only enhances desktop wheel input; mobile uses native touch scrolling.
+      if(desktop.matches){try{await load('https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js');}catch(e){return;}}
+      if(!window.Lenis)return;
+      media.add('(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',()=>{
+        const lenis=new window.Lenis({autoRaf:false,smoothWheel:true,syncTouch:false,lerp:.11,anchors:false});
+        const tick=t=>lenis.raf(t*1000);lenis.on('scroll',st.update);g.ticker.add(tick);
+        // Preserve native anchor URL/history, focus and menu behavior; cancel wheel inertia first.
+        const anchor=e=>{const a=e.target.closest('a[href^="#"]');if(a)lenis.scrollTo(scrollY,{immediate:true});};
+        document.addEventListener('click',anchor,true);
+        const pic=$('.hero-visual img');g.to(pic,{y:10,scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:.65},ease:'none'});
+        return ()=>{document.removeEventListener('click',anchor,true);g.ticker.remove(tick);lenis.destroy();};
+      });
+      document.fonts?.ready.then(()=>st.refresh());addEventListener('load',()=>st.refresh(),{once:true});
+    }catch(e){root.classList.remove('motion-ready');console.info('Using native portfolio motion.');}
+  }
+  // Let the original portfolio paint and respond even if a CDN is slow.
+  if(!reduced.matches){if('requestIdleCallback' in window)requestIdleCallback(enhance,{timeout:900});else setTimeout(enhance,0);}
+})();
 </script></body></html>
